@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "button": {
+      "check": {
+        "default": "mdi:connection"
+      },
+      "suggest": {
+        "default": "mdi:hanger"
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kleiderschrank verbinden",
+        "description": "Öffne in der Kleiderschrank-App **Mehr → Home Assistant**, erzeuge einen Kopplungscode und füge ihn hier ein. Er gilt 10 Minuten und nur einmal. Jede Person fügt die Integration mit ihrem eigenen Code hinzu.",
+        "data": {
+          "code": "Kopplungscode"
+        },
+        "data_description": {
+          "code": "Der ganze Text aus der App, zum Beispiel {example}"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Verbindung erneuern",
+        "description": "Die App nimmt die Verbindung von {name} nicht mehr an, meist weil sie dort widerrufen wurde. Erzeuge in der App unter **Mehr → Home Assistant** einen neuen Kopplungscode.",
+        "data": {
+          "code": "Kopplungscode"
+        },
+        "data_description": {
+          "code": "Der ganze Text aus der App, zum Beispiel {example}"
+        }
+      },
+      "devices": {
+        "title": "Geräte wählen",
+        "description": "Du kannst alles später über **Neu konfigurieren** ändern.",
+        "data": {
+          "weather": "Wetter",
+          "calendars": "Kalender",
+          "phone": "Handy",
+          "morning": "Vorschlag am Morgen",
+          "washer": "Waschmaschine"
+        },
+        "data_description": {
+          "weather": "Braucht eine stündliche oder tägliche Vorhersage.",
+          "calendars": "Nur die eigenen: Die Termine der nächsten sieben Tage gehen in den Schrank dieser Person.",
+          "phone": "Ein Gerät mit der App „Home Assistant“, das Mitteilungen erlaubt.",
+          "morning": "Leer lassen, wenn morgens nichts kommen soll.",
+          "washer": "Die Entität, die zeigt, wann das Programm fertig ist. Leer lassen, wenn nach der Wäsche nicht gefragt werden soll."
+        }
+      },
+      "washer": {
+        "title": "Waschmaschine",
+        "description": "Welchen Zustand hat die Maschine, wenn das Programm fertig ist? Fehlt er in der Liste, sieh im Verlauf der Entität nach einer Wäsche nach und tippe ihn genau so ein.",
+        "data": {
+          "washer_done": "Zustand „fertig“"
+        }
+      }
+    },
+    "error": {
+      "invalid_format": "Das ist kein vollständiger Kopplungscode. Kopiere in der App den ganzen Text, von „https“ bis zum letzten Zeichen.",
+      "invalid_code": "Dieser Code gilt nicht oder nicht mehr. Erzeuge in der App einen neuen.",
+      "too_many_attempts": "Zu viele Versuche. Warte 15 Minuten oder erzeuge in der App einen neuen Code.",
+      "cannot_connect": "Die App ist nicht erreichbar. Versuche es noch einmal, wenn nötig mit einem neuen Code.",
+      "not_the_app": "Unter dieser Adresse antwortet keine passende Kleiderschrank-App.",
+      "weather_unavailable": "Diese Wetter-Entität ist gerade nicht verfügbar.",
+      "no_forecast": "Diese Wetter-Entität liefert weder eine stündliche noch eine tägliche Vorhersage. Wähle eine andere.",
+      "no_notifications": "Dieses Gerät nimmt keine Mitteilungen an. Erlaube sie auf dem Handy in der App „Home Assistant“ und öffne diese einmal.",
+      "no_state": "Wähle einen Zustand der Maschine.",
+      "refused": "Der Schutz der App hat Home Assistant abgewiesen. Läuft sie bei Vercel, fehlt dort die Firewall-Regel für /api/ha/."
+    },
+    "abort": {
+      "already_configured": "Diese Person ist schon verbunden. Ihre Verbindung wurde erneuert.",
+      "reauth_successful": "Die Verbindung ist erneuert.",
+      "reconfigure_successful": "Gespeichert.",
+      "wrong_person": "Dieser Code gehört einer anderen Person. Erzeuge einen neuen Code im Zugang der Person, deren Verbindung du erneuerst."
+    }
+  },
+  "entity": {
+    "button": {
+      "check": {
+        "name": "Verbindung prüfen"
+      },
+      "suggest": {
+        "name": "Vorschlag senden"
+      }
+    }
+  },
+  "issues": {
+    "phone_missing": {
+      "title": "Das Handy von {name} fehlt",
+      "description": "Das Handy, das für {name} eingestellt ist, gibt es in Home Assistant nicht mehr. Es kommen keine Mitteilungen an. Melde es in der App „Home Assistant“ wieder an, dann öffne **Einstellungen → Geräte & Dienste → Kleiderschrank** und wähle es über **Neu konfigurieren**."
+    },
+    "weather_missing": {
+      "title": "Das Wetter für {name} fehlt",
+      "description": "Die Wetter-Entität, die für {name} eingestellt ist, gibt es nicht mehr. Der Vorschlag rechnet ohne Wetter. Öffne **Einstellungen → Geräte & Dienste → Kleiderschrank** und wähle über **Neu konfigurieren** eine andere."
+    }
+  }
+}

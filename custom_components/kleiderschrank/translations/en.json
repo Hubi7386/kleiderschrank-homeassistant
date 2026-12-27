@@ -1,0 +1,89 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Kleiderschrank",
+        "description": "In the Kleiderschrank app open **Mehr → Home Assistant**, create a pairing code (Kopplungscode) and paste it here. It is valid for 10 minutes and works once. Each person adds the integration with a code of their own.",
+        "data": {
+          "code": "Pairing code"
+        },
+        "data_description": {
+          "code": "The whole text from the app, for example {example}"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renew the connection",
+        "description": "The app no longer accepts the connection of {name}, most likely because it was revoked there. Create a new pairing code in the app under **Mehr → Home Assistant**.",
+        "data": {
+          "code": "Pairing code"
+        },
+        "data_description": {
+          "code": "The whole text from the app, for example {example}"
+        }
+      },
+      "devices": {
+        "title": "Choose the devices",
+        "description": "You can change all of this later with **Reconfigure**.",
+        "data": {
+          "weather": "Weather",
+          "calendars": "Calendars",
+          "phone": "Phone",
+          "morning": "Morning suggestion",
+          "washer": "Washing machine"
+        },
+        "data_description": {
+          "weather": "Needs an hourly or daily forecast.",
+          "calendars": "Only this person's own: the appointments of the next seven days go into their wardrobe.",
+          "phone": "A device with the Home Assistant app that allows notifications.",
+          "morning": "Leave empty for no notification in the morning.",
+          "washer": "The entity that shows when the program has finished. Leave empty for no question after the laundry."
+        }
+      },
+      "washer": {
+        "title": "Washing machine",
+        "description": "Which state does the machine have when the program has finished? If it is not in the list, look at the history of the entity after a wash and type it exactly like that.",
+        "data": {
+          "washer_done": "State when finished"
+        }
+      }
+    },
+    "error": {
+      "invalid_format": "This is not a complete pairing code. Copy the whole text in the app, from “https” to the last character.",
+      "invalid_code": "This code is not valid, or not any more. Create a new one in the app.",
+      "too_many_attempts": "Too many attempts. Wait 15 minutes or create a new code in the app.",
+      "cannot_connect": "The app cannot be reached. Try again, with a new code if necessary.",
+      "not_the_app": "There is no matching Kleiderschrank app at this address.",
+      "weather_unavailable": "This weather entity is not available at the moment.",
+      "no_forecast": "This weather entity has neither an hourly nor a daily forecast. Choose another one.",
+      "no_notifications": "This device does not accept notifications. Allow them on the phone in the Home Assistant app and open it once.",
+      "no_state": "Choose a state of the machine.",
+      "refused": "The app's protection refused Home Assistant. If it runs on Vercel, the firewall rule for /api/ha/ is missing there."
+    },
+    "abort": {
+      "already_configured": "This person is already connected. The connection has been renewed.",
+      "reauth_successful": "The connection has been renewed.",
+      "reconfigure_successful": "Saved.",
+      "wrong_person": "This code belongs to someone else. Create a new one in the account of the person whose connection you are renewing."
+    }
+  },
+  "entity": {
+    "button": {
+      "check": {
+        "name": "Check connection"
+      },
+      "suggest": {
+        "name": "Send suggestion"
+      }
+    }
+  },
+  "issues": {
+    "phone_missing": {
+      "title": "The phone of {name} is missing",
+      "description": "The phone chosen for {name} no longer exists in Home Assistant, so no notifications arrive. Sign in on it again in the Home Assistant app, then open **Settings → Devices & services → Kleiderschrank** and choose it with **Reconfigure**."
+    },
+    "weather_missing": {
+      "title": "The weather for {name} is missing",
+      "description": "The weather entity chosen for {name} no longer exists, so suggestions are made without the weather. Open **Settings → Devices & services → Kleiderschrank** and choose another one with **Reconfigure**."
+    }
+  }
+}

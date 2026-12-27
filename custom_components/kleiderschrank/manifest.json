@@ -1,0 +1,14 @@
+{
+  "domain": "kleiderschrank",
+  "name": "Kleiderschrank",
+  "after_dependencies": ["calendar", "weather"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["mobile_app"],
+  "documentation": "https://github.com/Hubi7386/kleiderschrank-homeassistant",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/Hubi7386/kleiderschrank-homeassistant/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

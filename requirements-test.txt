@@ -1,0 +1,16 @@
+# Python 3.14
+homeassistant==2026.12.3
+pytest==9.0.3
+pytest-asyncio==1.4.0
+pytest-timeout==2.4.0
+# What the integrations for phones and the Marketplace import; Home Assistant fetches these at run time.
+aiohasupervisor==0.11.0
+gazetteer-matcher==1.1.0
+ha-ffmpeg==3.2.2
+hassil==3.13.1
+mutagen==1.48.1
+numpy==2.3.2
+pymicro-vad==1.0.1
+PyNaCl==1.6.2
+pyspeex-noise==1.0.2
+PyTurboJPEG==1.8.3
