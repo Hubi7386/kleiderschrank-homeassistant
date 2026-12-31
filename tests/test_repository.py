@@ -1,6 +1,7 @@
 """What the Marketplace and Home Assistant ask of the files."""
 
 import json
+import re
 import shutil
 import struct
 import sys
@@ -106,3 +107,46 @@ async def test_marketplace_installs_without_restart(
         name for name in sys.modules if name.split(".")[0] == "custom_components"
     ]:
         monkeypatch.delitem(sys.modules, name)
+
+
+def test_firmware_and_integration_speak_the_same_words() -> None:
+    folder = REPOSITORY / "esphome"
+    package = (folder / "waeschekorb.yaml").read_text(encoding="utf-8")
+    code = (folder / "components" / "korbleser" / "korbleser.cpp").read_text()
+    from custom_components.kleiderschrank import basket
+
+    assert f'"{basket.EVENT}"' in code
+    for action in (basket.ACTION_ANSWER, basket.ACTION_STATE):
+        assert f"- action: {action.removeprefix('_')}\n" in package
+    for name in ("tags", "left", "seen", "near", "complete", "learning", "trouble"):
+        assert f'root["{name}"]' in code
+    for name in ("tag", "age", "gone", "sure"):
+        assert f'tag["{name}"]' in code
+    for word in (*basket._TROUBLES, *basket._REASONS):
+        assert f'"{word}"' in code
+
+
+def test_firmware_does_not_start_again_by_itself() -> None:
+    # It would forget what it has seen while nobody could be told.
+    package = (REPOSITORY / "esphome" / "waeschekorb.yaml").read_text(encoding="utf-8")
+    for part in ("wifi", "api"):
+        block = re.search(rf"^{part}:\n((?:  .*\n)+)", package, re.MULTILINE)
+        assert "  reboot_timeout: 0s\n" in block[1]
+
+
+def test_firmware_puts_no_tag_into_an_event() -> None:
+    code = (
+        REPOSITORY / "esphome" / "components" / "korbleser" / "korbleser.cpp"
+    ).read_text()
+    events = re.findall(r"fire_homeassistant_event\((.*?)\);", code, re.DOTALL)
+    assert len(events) == 1
+    assert re.findall(r'\{"(\w+)"', events[0]) == ["reader", "reason"]
+
+
+def test_firmware_keeps_nothing_private_and_opens_no_web_page() -> None:
+    package = (REPOSITORY / "esphome" / "waeschekorb.yaml").read_text(encoding="utf-8")
+    assert not re.search(
+        r"^\s*(web_server|captive_portal|ap|ssid|password|key):", package, re.MULTILINE
+    )
+    # The integration is the only thing the Marketplace installs.
+    assert not (SOURCE / "esphome").exists()

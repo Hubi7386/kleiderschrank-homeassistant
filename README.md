@@ -10,6 +10,8 @@ Danach macht Home Assistant für jede verbundene Person fünf Dinge:
 - Es zeigt, was in der App sonst auf dich wartet, zum Beispiel abends die Frage, wie dein Outfit war. Ob und wann, stellst du in der App ein.
 - Es gibt die Antworten an die App weiter.
 
+Mit einem [Leser am Wäschekorb](esphome/README.md) erkennt die App außerdem, welche getragenen Teile mit Tag in den Korb gekommen sind. Das ist freiwillig.
+
 ## Voraussetzungen
 
 - Home Assistant 2026.12 oder neuer
@@ -27,6 +29,8 @@ Danach macht Home Assistant für jede verbundene Person fünf Dinge:
 2. Home Assistant neu starten.
 
 Kopplung und Einstellungen bleiben. Ältere Versionen funktionieren weiter, ihnen fehlt nur das Neue.
+
+**1.2.0:** Gibt weiter, was der Leser am Wäschekorb sieht. Einzustellen ist dafür nichts.
 
 **1.1.0:** Mitteilungen, die in der App warten, zuerst die Frage am Abend. Kommt später eine andere Art dazu, braucht es dafür keine neue Version.
 
@@ -52,6 +56,7 @@ Lösche den Eintrag unter **Geräte & Dienste** und widerrufe die Verbindung in 
 ## Datenschutz
 
 - An die App gehen Wetter, Termine der gewählten Kalender (Beginn, Ende, Titel), „Waschmaschine fertig“ und die Antworten aus den Mitteilungen. Sie gehen nur an die Adresse aus dem Kopplungscode. An die Entwickler geht nichts.
+- Hast du einen Leser am Wäschekorb, gehen auch die Nummern der Tags darin an die App jeder verbundenen Person. Wem ein Tag gehört, weiß nur die App. Sie sagt es keiner anderen Person und auch nicht Home Assistant. In dessen Aufzeichnung stehen die Nummern nicht.
 - Das Token für die App steht in den Daten von Home Assistant und in dessen Backups. Es erscheint nicht in Protokollen, Zuständen oder der Diagnose.
 - Titel von Terminen stehen weder in Mitteilungen noch in den Protokollen dieser Integration.
 - Der Text einer Mitteilung und der Link zum Bild laufen über die Mitteilungsdienste von Home Assistant und Apple oder Google. Das Bild lädt das Handy selbst von der App. Beides steht auf dem Sperrbildschirm.
@@ -75,6 +80,7 @@ Lösche den Eintrag unter **Geräte & Dienste** und widerrufe die Verbindung in 
 | „Keine Bestätigung erhalten“ | Einfach noch einmal drücken. Es wird nicht doppelt gezählt. |
 | Keine Frage am Abend | Sie braucht Version 1.1.0. In der App muss sie unter **Mehr → Home Assistant** eingeschaltet, heute ein Outfit eingetragen und noch nicht bewertet sein. Trägst du es erst danach ein, kommt sie nach spätestens 30 Minuten. |
 | Keine Frage nach der Wäsche | In der App muss etwas im Wäschekorb liegen, und der Zustand „fertig“ muss genau stimmen. |
+| Die App weiß nichts vom Leser am Wäschekorb | Er braucht Version 1.2.0. Mehr dazu in der [Anleitung für den Leser](esphome/README.md). |
 
 Für eine Fehlermeldung kannst du beim Eintrag die **Diagnosedaten herunterladen**. Darin stehen keine Token, Adressen oder Termine.
 

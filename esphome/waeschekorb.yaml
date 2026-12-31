@@ -1,0 +1,210 @@
+# Wäschekorb: UHF-Leser (Fonkan FM-507) an einem M5Stack AtomS3 Lite.
+# So wird dieses Paket benutzt, siehe README.md in diesem Ordner:
+#
+#   packages:
+#     waeschekorb: github://Hubi7386/kleiderschrank-homeassistant/esphome/waeschekorb.yaml@main
+#
+# WLAN, Schlüssel und Passwörter stehen nicht hier, sondern in der eigenen Datei des Geräts.
+
+substitutions:
+  # Pins of the AtomS3 Lite, all on the row of sockets at its bottom.
+  # The numbers are printed next to the sockets; which wire of the module goes where is in README.md.
+  korb_tx_pin: GPIO5 # to RX of the module
+  korb_rx_pin: GPIO6 # from TX of the module
+  korb_en_pin: GPIO7 # to EN of the module
+  # In the maker's list of commands, and reported by people who use the module.
+  korb_baud: "38400"
+  # Where the component comes from. Only to try out changes.
+  korb_quelle: github://Hubi7386/kleiderschrank-homeassistant@main
+
+esphome:
+  min_version: 2026.12.0
+
+esp32:
+  board: m5stack-atoms3
+  variant: esp32s3
+  flash_size: 8MB
+  # Slower is enough and makes the power bank last longer.
+  cpu_frequency: 80MHZ
+  framework:
+    type: esp-idf
+
+external_components:
+  - source: ${korb_quelle}
+    components: [korbleser]
+
+logger:
+  level: DEBUG
+
+wifi:
+  # Sleeps between two messages.
+  power_save_mode: light
+  # Without Wi-Fi it goes on and remembers what came and what left; a new start would only make it forget.
+  reboot_timeout: 0s
+
+api:
+  # To send events. The key for the encryption is in the file of the device.
+  homeassistant_services: true
+  # The same without Home Assistant.
+  reboot_timeout: 0s
+  actions:
+    # The integration Kleiderschrank answers with this: connected, several, waiting.
+    - action: antwort
+      variables:
+        zustand: string
+        sekunden: int
+      then:
+        - lambda: id(korb).answer(zustand, sekunden);
+    # And asks with this what lies in the basket. An answer is not written into the database of Home Assistant.
+    - action: stand
+      supports_response: only
+      then:
+        - api.respond:
+            data: !lambda id(korb).describe(root);
+
+uart:
+  id: korb_uart
+  tx_pin: ${korb_tx_pin}
+  rx_pin: ${korb_rx_pin}
+  baud_rate: ${korb_baud}
+  rx_buffer_size: 1024
+
+korbleser:
+  id: korb
+  uart_id: korb_uart
+  enable_pin: ${korb_en_pin}
+  light: korb_licht
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: korb_licht
+    internal: true
+    pin: GPIO35
+    num_leds: 1
+    chipset: WS2812
+    channel_colors: GRB
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  - platform: gpio
+    id: korb_taste
+    internal: true
+    pin:
+      number: GPIO41
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on: 30ms
+    on_press:
+      - lambda: id(korb).learn();
+  - platform: template
+    name: Leser
+    device_class: problem
+    entity_category: diagnostic
+    lambda: return id(korb).has_trouble();
+
+button:
+  - platform: template
+    name: Tag verbinden
+    icon: mdi:tag-plus-outline
+    on_press:
+      - lambda: id(korb).learn();
+
+# Everything that may turn out different with the real module or the real basket.
+number:
+  - platform: template
+    name: Sendeleistung
+    icon: mdi:signal
+    entity_category: config
+    unit_of_measurement: dBm
+    mode: box
+    min_value: -2
+    max_value: 25
+    step: 1
+    initial_value: 18
+    restore_value: true
+    optimistic: true
+    on_value:
+      - lambda: id(korb).settings.power_dbm = int(x);
+  - platform: template
+    name: Nachsehen alle
+    icon: mdi:timer-outline
+    entity_category: config
+    unit_of_measurement: s
+    mode: box
+    min_value: 5
+    max_value: 120
+    step: 1
+    initial_value: 15
+    restore_value: true
+    optimistic: true
+    on_value:
+      - lambda: id(korb).settings.look_every_ms = uint32_t(x) * 1000;
+  - platform: template
+    name: Lesen nach neuem Tag
+    icon: mdi:timer-sand
+    entity_category: config
+    unit_of_measurement: s
+    mode: box
+    min_value: 10
+    max_value: 120
+    step: 1
+    initial_value: 30
+    restore_value: true
+    optimistic: true
+    on_value:
+      - lambda: id(korb).settings.read_ms = uint32_t(x) * 1000;
+  - platform: template
+    name: Zählt nach
+    icon: mdi:eye-check-outline
+    entity_category: config
+    unit_of_measurement: min
+    mode: box
+    min_value: 3
+    max_value: 5
+    step: 1
+    initial_value: 3
+    restore_value: true
+    optimistic: true
+    on_value:
+      - lambda: id(korb).settings.stay_ms = uint32_t(x) * 60000;
+  - platform: template
+    name: Weg nach
+    icon: mdi:basket-off-outline
+    entity_category: config
+    unit_of_measurement: min
+    mode: box
+    min_value: 5
+    max_value: 60
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    on_value:
+      - lambda: id(korb).settings.gone_ms = uint32_t(x) * 60000;
+
+switch:
+  - platform: template
+    name: Dazwischen abschalten
+    icon: mdi:power-sleep
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_ON
+    optimistic: true
+    on_turn_on:
+      - lambda: id(korb).settings.sleeps = true;
+    on_turn_off:
+      - lambda: id(korb).settings.sleeps = false;
+
+select:
+  - platform: template
+    name: Lesebefehl
+    icon: mdi:console-line
+    entity_category: config
+    options: ["U", "U4", "Q"]
+    initial_option: "U"
+    restore_value: true
+    optimistic: true
+    on_value:
+      - lambda: id(korb).settings.read_command = x;

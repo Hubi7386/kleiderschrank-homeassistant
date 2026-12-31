@@ -23,8 +23,9 @@ from homeassistant.components.calendar.const import DATA_COMPONENT as CALENDAR
 from homeassistant.components.weather import WeatherEntity, WeatherEntityFeature
 from homeassistant.components.weather.const import DATA_COMPONENT as WEATHER
 from homeassistant.config_entries import ConfigEntries
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.core_config import async_process_ha_core_config
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import event as event_helper
 from homeassistant.setup import async_setup_component
@@ -128,6 +129,27 @@ class App:
             "count": 2,
             "message": "War das der Wäschekorb?",
         }
+
+    def _basket(self, body: dict[str, Any]) -> dict[str, Any]:
+        assert body.keys() == {
+            *("key", "tags", "seen", "arrivals", "near", "complete", "learning"),
+            *("trouble", "heardAt"),
+        }
+        assert 8 <= len(body["key"]) <= 100
+        stays = [*body["arrivals"], *body["near"]]
+        for tag in (*body["tags"], *body["seen"], *(stay["tag"] for stay in stays)):
+            assert re.fullmatch("(?:[0-9A-F]{4}){1,31}", tag)
+        there = {stay["tag"] for stay in body["arrivals"] if not stay["leftAt"]}
+        assert there <= {*body["tags"]}
+        assert body["trouble"] in (None, "silent", "region", "command")
+        for at in (
+            body["heardAt"],
+            *(stay["beganAt"] for stay in body["arrivals"]),
+            *(stay["cameAt"] for stay in body["near"]),
+            *(stay["leftAt"] for stay in body["arrivals"] if stay["leftAt"]),
+        ):
+            assert datetime.fromisoformat(at).tzinfo
+        return {"ok": True, "state": None, "seconds": 0}
 
     def notice(self, message: str) -> dict[str, Any]:
         return {
@@ -244,6 +266,9 @@ class Home:
         )
         self.weather = Weather("zuhause")
         self.calendars = {name: Calendar(name) for name in ("anna", "ben", "arbeit")}
+        # What the reader of the laundry basket answers; None: it does not.
+        self.stand: dict[str, Any] | None = None
+        self.asked = 0
 
     async def sign_in(self, name: str) -> dict[str, str]:
         user = await self.hass.auth.async_create_user(name, group_ids=["system-admin"])
@@ -383,6 +408,43 @@ class Home:
         await self.hass.services.async_call(
             "button", "press", {"entity_id": button}, blocking=True
         )
+        await self.settle()
+
+    async def basket(
+        self, reason: str = "state", tags: dict[str, int] | None = None, **changes: Any
+    ) -> None:
+        """Let the reader of the laundry basket speak, as its firmware does.
+
+        `tags`: since how many seconds they are in the basket.
+        """
+        self.stand = {
+            "tags": [
+                {"tag": tag, "age": age, "sure": True}
+                for tag, age in (tags or {}).items()
+            ],
+            "left": [],
+            "seen": [],
+            "near": [],
+            "complete": True,
+            "learning": False,
+            "trouble": "",
+        } | changes
+        if not self.hass.services.has_service("esphome", "waeschekorb_stand"):
+
+            async def tell(call: ServiceCall) -> Any:
+                self.asked += 1
+                if self.stand is None:
+                    raise HomeAssistantError("not there")
+                return self.stand
+
+            self.hass.services.async_register(
+                "esphome",
+                "waeschekorb_stand",
+                tell,
+                supports_response=SupportsResponse.ONLY,
+            )
+        event = {"device_id": "x", "reader": "waeschekorb", "reason": reason}
+        self.hass.bus.async_fire("esphome.waeschekorb", event)
         await self.settle()
 
     async def set_state(self, entity_id: str, state: str) -> None:

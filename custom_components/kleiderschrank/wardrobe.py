@@ -28,6 +28,7 @@ from homeassistant.helpers.event import (
 from homeassistant.util import dt as dt_util
 
 from . import api, phone, readings
+from .basket import Basket
 from .const import (
     CONF_CALENDARS,
     CONF_MORNING,
@@ -188,6 +189,7 @@ class Wardrobe:
         self._open: tuple[str, datetime] | None = None
         # What is on the phone: there is one message for each tag
         self._shown: dict[str, Shown] = {}
+        self._basket = Basket(hass, self._call_basket, self._run)
 
     @callback
     def start(self) -> None:
@@ -220,6 +222,7 @@ class Wardrobe:
             )
         )
         stop(self._cancel_waiting)
+        stop(self._basket.listen())
 
     def _run(self, work: Coroutine[Any, Any, Any], name: str) -> asyncio.Task[Any]:
         async def guarded() -> None:
@@ -243,6 +246,7 @@ class Wardrobe:
         # The suggestion at this minute sends them itself.
         if not at or (at.hour, at.minute) != (now.hour, now.minute):
             self._run(self.send_context(), "context")
+        self._basket.on_half_hour()
 
     @callback
     def _on_morning(self, now: datetime) -> None:
@@ -536,6 +540,10 @@ class Wardrobe:
         if answer.status == 401:
             self.entry.async_start_reauth(self.hass)
         return answer
+
+    async def _call_basket(self, body: dict[str, Any]) -> api.Answer:
+        body = {**body, "key": f"korb-{_millis()}"}
+        return await self._call("basket", body, can_be_missing=True)
 
     async def _show(self, data: dict[str, Any]) -> bool:
         """Show a suggestion; False if the answer is not one."""
