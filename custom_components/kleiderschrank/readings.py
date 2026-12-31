@@ -32,6 +32,10 @@ _KINDS = {
 }
 
 
+# Conditions of a forecast for which the app may think of sunglasses.
+SUNNY = ("sunny", "partlycloudy")
+
+
 def forecast_kinds(hass: HomeAssistant, entity_id: str) -> list[str]:
     """Return which of the two usable forecasts there are; none while the entity is unavailable.
 
@@ -95,6 +99,7 @@ async def read_weather(hass: HomeAssistant, entity_id: str) -> dict[str, Any] | 
                         item.get("precipitation_probability"), 0, 100
                     ),
                     "rain": None if rain is None else round(rain * mm, 2),
+                    **_sun(item.get("condition")),
                 }
             )
     for item in forecasts.get("daily", []):
@@ -116,6 +121,11 @@ async def read_weather(hass: HomeAssistant, entity_id: str) -> dict[str, Any] | 
         if unit and (hours or days)
         else None
     )
+
+
+def _sun(condition: Any) -> dict[str, bool]:
+    """Tell whether the sun shines; nothing without a condition."""
+    return {"sun": condition in SUNNY} if isinstance(condition, str) else {}
 
 
 async def read_events(

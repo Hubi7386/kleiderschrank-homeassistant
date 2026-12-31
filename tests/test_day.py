@@ -478,6 +478,29 @@ async def test_seven_days_across_a_clock_change(home: Home, app: App) -> None:
     ]
 
 
+async def test_tells_the_hours_with_sun(home: Home, app: App, monkeypatch) -> None:
+    at = "2026-12-23T%02d:00:00+01:00"
+    conditions = ["sunny", "partlycloudy", "cloudy", "clear-night", None]
+
+    async def hourly() -> list[dict]:
+        return [
+            {
+                "datetime": at % (10 + i),
+                "temperature": 4,
+                **({"condition": one} if one else {}),
+            }
+            for i, one in enumerate(conditions)
+        ]
+
+    monkeypatch.setattr(home.weather, "async_forecast_hourly", hourly)
+    await home.connect("anna")
+    await home.pass_time("06:30")
+    hours = app.bodies("context")[0]["weather"]["hours"]
+    # Without a condition nothing is said about it.
+    assert [hour.get("sun") for hour in hours] == [True, True, False, False, None]
+    assert "sun" not in hours[-1]
+
+
 async def test_forecast_without_a_present_condition(home: Home, app: App) -> None:
     await home.connect("anna")
     home.weather._attr_condition = None

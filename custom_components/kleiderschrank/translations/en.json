@@ -35,7 +35,7 @@
           "weather": "Needs an hourly or daily forecast.",
           "calendars": "Only this person's own: the appointments of the next seven days go into their wardrobe.",
           "phone": "A device with the Home Assistant app that allows notifications.",
-          "morning": "Leave empty for no notification in the morning.",
+          "morning": "Leave empty for no notification in the morning. Whether a question comes in the evening is set in the app.",
           "washer": "The entity that shows when the program has finished. Leave empty for no question after the laundry."
         }
       },

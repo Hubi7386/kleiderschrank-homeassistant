@@ -2,11 +2,12 @@
 
 Verbindet Home Assistant mit der Web-App „Kleiderschrank“. Ohne eine solche App, in der du ein Konto hast, bringt dir diese Integration nichts.
 
-Danach macht Home Assistant für jede verbundene Person vier Dinge:
+Danach macht Home Assistant für jede verbundene Person fünf Dinge:
 
 - Es schickt der App alle 30 Minuten das Wetter von heute und morgen und die Termine der nächsten sieben Tage.
 - Es schickt morgens einen Outfit-Vorschlag aufs Handy, mit Bild und den Knöpfen „Zieh ich an“ und „Was anderes“.
 - Es fragt nach der Wäsche, ob das der eigene Wäschekorb war.
+- Es zeigt, was in der App sonst auf dich wartet, zum Beispiel abends die Frage, wie dein Outfit war. Ob und wann, stellst du in der App ein.
 - Es gibt die Antworten an die App weiter.
 
 ## Voraussetzungen
@@ -19,6 +20,15 @@ Danach macht Home Assistant für jede verbundene Person vier Dinge:
 
 1. In Home Assistant **Einstellungen → Marketplace** öffnen und **Über Link hinzufügen** wählen.
 2. `https://github.com/Hubi7386/kleiderschrank-homeassistant` einfügen, als Typ **Integration** wählen, falls danach gefragt wird, und installieren. Dafür verlangt Home Assistant einmal die Anmeldung mit einem GitHub-Konto. Beim ersten Mal ist kein Neustart nötig, nach einem Update schon.
+
+## Aktualisieren
+
+1. In Home Assistant unter **Einstellungen** das Update für **Kleiderschrank** installieren. Wird es noch nicht angezeigt, öffne den **Marketplace** und dort **Kleiderschrank**.
+2. Home Assistant neu starten.
+
+Kopplung und Einstellungen bleiben. Ältere Versionen funktionieren weiter, ihnen fehlt nur das Neue.
+
+**1.1.0:** Mitteilungen, die in der App warten, zuerst die Frage am Abend. Kommt später eine andere Art dazu, braucht es dafür keine neue Version.
 
 ## Einrichten
 
@@ -63,6 +73,7 @@ Lösche den Eintrag unter **Geräte & Dienste** und widerrufe die Verbindung in 
 | Knöpfe einer alten Mitteilung tun nichts | Die Person wurde seitdem entfernt und neu hinzugefügt. Hole mit **Vorschlag senden** eine neue. |
 | Keine Mitteilung | Mitteilungen für die App „Home Assistant“ am Handy erlauben und diese einmal öffnen. |
 | „Keine Bestätigung erhalten“ | Einfach noch einmal drücken. Es wird nicht doppelt gezählt. |
+| Keine Frage am Abend | Sie braucht Version 1.1.0. In der App muss sie unter **Mehr → Home Assistant** eingeschaltet, heute ein Outfit eingetragen und noch nicht bewertet sein. Trägst du es erst danach ein, kommt sie nach spätestens 30 Minuten. |
 | Keine Frage nach der Wäsche | In der App muss etwas im Wäschekorb liegen, und der Zustand „fertig“ muss genau stimmen. |
 
 Für eine Fehlermeldung kannst du beim Eintrag die **Diagnosedaten herunterladen**. Darin stehen keine Token, Adressen oder Termine.

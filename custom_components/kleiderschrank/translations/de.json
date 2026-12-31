@@ -35,7 +35,7 @@
           "weather": "Braucht eine stündliche oder tägliche Vorhersage.",
           "calendars": "Nur die eigenen: Die Termine der nächsten sieben Tage gehen in den Schrank dieser Person.",
           "phone": "Ein Gerät mit der App „Home Assistant“, das Mitteilungen erlaubt.",
-          "morning": "Leer lassen, wenn morgens nichts kommen soll.",
+          "morning": "Leer lassen, wenn morgens nichts kommen soll. Ob abends eine Frage kommt, stellst du in der App ein.",
           "washer": "Die Entität, die zeigt, wann das Programm fertig ist. Leer lassen, wenn nach der Wäsche nicht gefragt werden soll."
         }
       },

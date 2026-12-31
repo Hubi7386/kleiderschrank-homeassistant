@@ -90,7 +90,7 @@ class App:
             )
         if person is None:
             return web.json_response({"error": "Token ungültig"}, status=401)
-        return web.json_response(getattr(self, f"_{path}")(body))
+        return web.json_response(getattr(self, f"_{path.replace('/', '_')}")(body))
 
     def _context(self, body: dict[str, Any]) -> dict[str, Any]:
         assert 8 <= len(body["key"]) <= 100
