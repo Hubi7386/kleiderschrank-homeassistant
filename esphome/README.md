@@ -2,13 +2,13 @@
 
 Ein kleiner Funkleser hängt außen am Wäschekorb und erkennt Kleidung mit einem Wäsche-Tag (UHF-RFID). Home Assistant gibt das an die App „Kleiderschrank“ weiter. Kommt ein getragenes Teil in den Korb, liegt es dort in der Wäsche.
 
-**Noch nie mit echten Geräten ausprobiert.** Die Software ist fertig und geprüft, aber nur ohne Hardware. Was mit **Foto** markiert ist, muss vor dem Einstecken an einem Foto oder am Aufdruck geprüft werden. Falsch gesteckte 5 Volt können den Leser und den Atom zerstören.
+**Noch nie mit echten Geräten ausprobiert.** Die Software ist fertig und geprüft, aber nur ohne Hardware. Vergleiche vor dem Einstecken jede Leitung mit dem Aufdruck. Falsch gesteckte 5 Volt können den Leser und den Atom zerstören.
 
 ## Was du brauchst
 
 - Lesemodul Fonkan FM-507 in der Ausführung für Europa (865 bis 868 MHz), mit seinem Kabel
 - M5Stack AtomS3 Lite
-- fünf Steckbrücken, die auf einer Seite in die Buchsen des Atom passen. Gelötet wird nichts.
+- ein fünfpoliges Kabel, das auf einer Seite in den Stecker des Lesemoduls passt (vermutlich Raster 1,25 mm) und auf der anderen fünf einzelne Stifte hat, Raster 2,54 mm. Gelötet wird nichts.
 - Powerbank mit etwa 10.000 mAh und ein USB-C-Kabel, das auch Daten überträgt
 - einen Korb aus Kunststoff, kein Metall, und Wäsche-Tags für UHF
 - Home Assistant mit dem Add-on **ESPHome Device Builder** und der Integration **Kleiderschrank** ab Version 1.2.0
@@ -38,13 +38,17 @@ Schritt 5 genügt für alles Weitere. In der Integration Kleiderschrank ist nich
 
 Zuerst das USB-Kabel abziehen.
 
-| Anschluss am Lesemodul | kommt an den Atom | sicher? |
+Am Stecker des Lesemoduls ist jede Leitung beschriftet. Bei der Platine „RFID READER MODULE VERSION_3.0“ ist die Reihenfolge GND, EN, RX, TX, 5V. Auf der Unterseite des Atom steht die Nummer neben jeder Buchse.
+
+| Anschluss am Lesemodul | kommt an den Atom | wo am Atom, USB-Buchse und Grove-Anschluss unten |
 |---|---|---|
-| GND | GND | **Foto:** welche Buchse GND ist |
-| 5V | 5V | **Foto:** welche Buchse 5V ist, nicht 3V3 |
-| RX | G5 | Nummer steht neben der Buchse |
-| TX | G6 | Nummer steht neben der Buchse |
-| EN | G7 | Nummer steht neben der Buchse |
+| GND | G (GND) | rechte Leiste, ganz unten |
+| 5V | 5V | rechte Leiste, darüber |
+| RX | G5 | linke Leiste, zweite von oben |
+| TX | G6 | linke Leiste, dritte von oben |
+| EN | G7 | linke Leiste, vierte von oben |
+
+Ganz oben links ist 3V3. Diese Buchse bleibt frei.
 
 Sicher ist:
 
@@ -53,12 +57,13 @@ Sicher ist:
 - EN muss angeschlossen sein. Damit schaltet der Atom das Modul zwischen zwei Blicken aus. Das spart etwas Strom, und ein hängendes Modul fängt neu an.
 - Der seitliche Grove-Anschluss reicht nicht. Er hat nur vier Leitungen, gebraucht werden fünf.
 
-**Foto,** bevor irgendetwas eingesteckt wird:
+- RX und TX arbeiten laut [Datenblatt des Schwestermodells FM-504](https://cdck-file-uploads-europe1.s3.dualstack.eu-west-1.amazonaws.com/arduino/original/4X/a/d/0/ad09b948d6b9f39499c156b295f0a05e4f8f9cd3.pdf) mit 3,3 Volt, das verträgt der Atom. Für das FM-507 selbst gibt es kein öffentliches Datenblatt.
 
-1. Der Stecker am Lesemodul mit seinem Aufdruck: Welche Leitung ist GND, EN, RX, TX und 5V? Verlass dich nicht auf die Farben der Kabel und nicht auf die Reihenfolge in dieser Tabelle.
-2. Die Unterseite des Atom mit den Beschriftungen: Wo sind GND und 5V?
-3. Das Datenblatt oder die Seite des Händlers: Arbeiten RX und TX mit 3,3 Volt? Der Atom verträgt an diesen Buchsen keine 5 Volt. Steht dort 5 Volt oder nichts, frag erst nach.
-4. Passen die Steckbrücken fest in die Buchsen des Atom?
+**Prüfe,** bevor irgendetwas eingesteckt wird:
+
+1. Steht am Stecker deines Lesemoduls dieselbe Reihenfolge? Es zählt der Aufdruck, nicht die Farbe der Kabel.
+2. Folge jeder Leitung vom Aufdruck bis zu ihrem Ende. Manche Kabel drehen die Reihenfolge um.
+3. Passen die Stecker fest in die Buchsen des Atom?
 
 Danach den Atom wieder an USB anschließen. Nach etwa einer halben Minute steht beim Gerät **Leser: OK**.
 
